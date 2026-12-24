@@ -331,7 +331,7 @@ function buildIceHouse() {
   ramp.position.copy(p);
   ramp.userData.dock = true;
   dockPile = new THREE.Group();
-  dockPile.position.set(p.x - 1.15, 0.1, p.z + 1.15);
+  dockPile.position.set(p.x - 0.55, 0.1, p.z + 1.5);
   return { house: g, ramp };
 }
 
@@ -369,8 +369,8 @@ function syncSledLoad() {
     dockPile.clear();
     for (let i = 0; i < state.delivered; i++) {
       const b = box(0.66, 0.44, 0.66, stageMats[i < state.deliveredDeep ? 2 : 1],
-        (i % 4) * 0.72 - 1.08, 0.22 + Math.floor(i / 4) * 0.46,
-        Math.floor(i / 4) * 0.18);
+        (i % 2) * 0.72 - 0.36, 0.22 + Math.floor(i / 4) * 0.46,
+        (Math.floor(i / 2) % 2) * 0.72 - 0.36);
       b.rotation.y = i * 0.22;
       dockPile.add(b);
     }
