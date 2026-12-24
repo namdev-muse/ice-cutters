@@ -1,4 +1,4 @@
-// The Ice Cutters v0.3.0 — headless render check: ice-house
+// The Ice Cutters v0.5.0 — headless render check: ice-house
 // sign-board menu over the live lake, keyboard playthrough of
 // lake I at par, named denials, lake III mid-play with cracked
 // water, settings wiring, size sweep (1280x720 / 2560x1080 /
@@ -23,7 +23,7 @@ const state = () => page.evaluate(() => window.__ice.state());
 try {
   await game.goto('?unlock=1');
   let s = await state();
-  check('hook reports version 0.3.0', s.version === '0.3.0', s.version);
+  check('hook reports version 0.5.0', s.version === '0.5.0', s.version);
   check('menu first', s.screen === 'menu', s.screen);
   check('menu title visible', await page.locator('.title').isVisible());
   check('twelve lake cards', await page.locator('.lake-card').count() === 12);
@@ -133,22 +133,40 @@ try {
     s.sledGood === 2 && s.water >= 2, JSON.stringify(s));
   await shotCheck(game, path.join(SHOTS, 'lake3-1280x720.png'));
 
-  // Lakes IV-XI deep links (IX is the middle-lake evidence),
-  // then lake XII solver line at par 60: north, south, east
-  // shore south-to-north, pair by the ice-house.
+  // Lakes IV-XI deep links; VII/VIII/IX each bind one rule
+  // (one live chip, two sealed), X/XI bind all three.
+  const chipExpect = { 7: [1, 2], 8: [1, 2], 9: [1, 2], 10: [3, 0], 11: [3, 0] };
   for (const n of [4, 5, 6, 7, 8, 9, 10, 11]) {
     await game.goto(`?level=${n}&unlock=1`);
     await page.waitForTimeout(500);
     s = await state();
     check(`lake ${n} deep link starts in play`,
       s.screen === 'play' && s.level === n, JSON.stringify(s));
+    if (chipExpect[n]) {
+      check(`lake ${n} rule chips live/sealed ${chipExpect[n].join('/')}`,
+        s.liveChips === chipExpect[n][0] && s.sealedChips === chipExpect[n][1],
+        s.chipText);
+    }
     await shotCheck(game, path.join(SHOTS, `lake${n}-1280x720.png`));
   }
+  // IX thaw front in the browser: eleven waits take row one,
+  // the live chip counts it, melt sheen state follows.
+  await game.goto('?level=9&unlock=1');
+  await page.waitForTimeout(500);
+  await page.evaluate(() => {
+    for (let i = 0; i < 11; i++) window.__ice.act({ type: 'wait' });
+  });
+  await page.waitForTimeout(400);
+  s = await state();
+  check('lake IX thaw front takes row 1 at move 11',
+    s.thawRow === 0 && /Thaw front/.test(s.chipText), JSON.stringify(s));
+  await shotCheck(game, path.join(SHOTS, 'lake9-thaw-1280x720.png'));
   await game.goto('?level=12&unlock=1');
   await page.waitForTimeout(500);
   s = await state();
-  check('lake XII deep link starts, par 60, quota 11',
-    s.screen === 'play' && s.level === 12 && s.par === 60 && s.quota === 11,
+  check('lake XII deep link starts, par 62, quota 11, all rules live',
+    s.screen === 'play' && s.level === 12 && s.par === 62 && s.quota === 11 &&
+    s.liveChips === 3 && s.sealedChips === 0,
     JSON.stringify(s));
   const parseLine = (str) => str.trim().split(/\s+/).map((t) => {
     if (t === 'E') return { type: 'move', dx: 1, dy: 0 };
@@ -159,10 +177,10 @@ try {
     if (t === '.') return { type: 'wait' };
     return { type: 'cut', block: Number(t.slice(1)) };
   });
-  const line12 = parseLine('E N C0 E E C1 E . C2 W W W W S U ' +
-    'E S S C3 E E C4 E C5 W W W N W N U ' +
-    'E E E E E E E S S C6 N C7 N C8 W W W W W W W U ' +
-    'S C9 E C10 W W U');
+  const line12 = parseLine('E N C0 E E C1 E . C2 W S W W W U ' +
+    'S E S C3 E E C4 E C5 W N N W W W U ' +
+    'E E E E E E S S E C6 N C7 N C8 W W S W W N W W W U ' +
+    'S E C10 W C9 W U');
   for (const a of line12.slice(0, 31)) {
     await page.evaluate((action) => window.__ice.act(action), a);
     await page.waitForTimeout(300);
@@ -179,8 +197,8 @@ try {
   await page.waitForFunction(() => window.__ice.state().screen === 'win', null, { timeout: 15000 });
   await page.waitForTimeout(900);
   s = await state();
-  check('lake XII hauled at par 60, rank S, eleven delivered',
-    s.screen === 'win' && s.moves === 60 && s.rank === 'S' && s.delivered === 11,
+  check('lake XII hauled at par 62, rank S, eleven delivered',
+    s.screen === 'win' && s.moves === 62 && s.rank === 'S' && s.delivered === 11,
     JSON.stringify(s));
   await shotCheck(game, path.join(SHOTS, 'win12-1280x720.png'));
 

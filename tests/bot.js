@@ -1,8 +1,9 @@
-// The Ice Cutters v0.3.0 — bot harness: exact BFS solver
+// The Ice Cutters v0.5.0 — bot harness: exact BFS solver
 // certifies par per lake; seeded random bot clears ~0%;
 // one-strategy bots (always-cut-nearest, never-unload-early,
-// no-input) fail; depth-rule ablation (rules bound via
-// rulesOverride) is never easier than the sealed shipped game.
+// identity-blind greedy, no-input) fail; depth-rule ablation:
+// unbinding VII-XII is strictly easier, binding a rule on I-VI
+// never helps.
 import {
   LEVELS, createState, applyAction, legalActions, adjacent,
   levelByN, blockStage,
@@ -70,11 +71,12 @@ for (const level of LEVELS) {
   console.log(`  lake ${level.n} par ${sol.moves} budget ${level.budget} quota ${level.quota}`);
 }
 
-// ---- ablation: binding a sealed rule never helps ----
-// Saw wear bites from lake II (fourth cut), sled weight bites
-// on lake III (thin-cell shortcuts close to a heavy sled), the
-// thaw front is asserted in smoke (melt) and never eases par.
-for (const level of LEVELS) {
+// ---- ablation ----
+// I-VI (sealed): binding any single rule never eases par.
+// VII-XII (bound): unbinding every rule is strictly easier, so
+// the shipped rules genuinely bite; the taught rule alone
+// accounts for the VII/VIII/IX par rise.
+for (const level of LEVELS.slice(0, 6)) {
   for (const [name, rules] of [
     ['sledWeight', { sledWeight: true }],
     ['sawWear', { sawWear: true }],
@@ -86,33 +88,17 @@ for (const level of LEVELS) {
     if (bound) console.log(`  lake ${level.n} ${name} bound par ${bound.moves} vs sealed ${level.par}`);
   }
 }
+for (const level of LEVELS.slice(6)) {
+  const unbound = solve(level, {}, level.budget + 8);
+  check(`lake ${level.n} ablation unbound strictly easier than bound par ${level.par}`,
+    unbound && unbound.moves < level.par, unbound && unbound.moves);
+  if (unbound) console.log(`  lake ${level.n} unbound par ${unbound.moves} vs bound ${level.par}`);
+}
 {
   const saw2 = solve(levelByN(2), { sawWear: true }, 31);
   check('saw wear strictly bites on lake II', saw2 && saw2.moves > levelByN(2).par, saw2 && saw2.moves);
   const weight3 = solve(levelByN(3), { sledWeight: true }, 40);
   check('sled weight strictly bites on lake III', weight3 && weight3.moves > levelByN(3).par, weight3 && weight3.moves);
-  // M3: VII-IX par lines already respect their M4 rule, and the
-  // rule strictly bites there; X-XII combined binding is
-  // solvable and strictly harder than the sealed shipped game.
-  const taught = [
-    [7, 'sledWeight', { sledWeight: true }],
-    [8, 'sawWear', { sawWear: true }],
-    [9, 'thawFront', { thawFront: true }],
-  ];
-  for (const [n, name, rules] of taught) {
-    const bound = solve(levelByN(n), rules, levelByN(n).budget + 8);
-    check(`lake ${n} ${name} bound solvable and strictly bites (M4-ready)`,
-      bound && bound.moves > levelByN(n).par, bound && bound.moves);
-    if (bound) console.log(`  lake ${n} ${name} bound par ${bound.moves} vs sealed ${levelByN(n).par}`);
-  }
-  for (const n of [10, 11, 12]) {
-    const bound = solve(levelByN(n),
-      { sledWeight: true, sawWear: true, thawFront: true },
-      levelByN(n).budget + 8);
-    check(`lake ${n} all-rules bound solvable and strictly bites (M4-ready)`,
-      bound && bound.moves > levelByN(n).par, bound && bound.moves);
-    if (bound) console.log(`  lake ${n} all-rules bound par ${bound.moves} vs sealed ${levelByN(n).par}`);
-  }
 }
 
 // ---- seeded random bot ----
@@ -229,6 +215,38 @@ function neverUnloadEarly(level) {
     s = r.ok ? r.state : applyAction(s, { type: 'wait' }).state;
   }
   return s;
+}
+
+// Identity-blind greedy: nearest ready block, unload a full (or
+// quota-completing) sled; ignores crack routes, sled weight,
+// saw wear and the thaw front entirely.
+function identityBlindGreedy(level) {
+  let s = createState(level.n);
+  let guard = 0;
+  while (s.status === 'playing' && guard++ < 300) {
+    let action;
+    const need = level.quota - s.delivered;
+    if (s.sled.length >= level.sledCap || (need > 0 && s.sled.length >= need)) {
+      action = adjacent(s.pos, level.dock) ? { type: 'unload' } : goBeside(level, s, level.dock);
+    } else {
+      const ready = s.blocks
+        .filter((i) => [1, 2].includes(blockStage(s, i)))
+        .sort((a, b) =>
+          (Math.abs(level.blocks[a].x - s.pos.x) + Math.abs(level.blocks[a].y - s.pos.y)) -
+          (Math.abs(level.blocks[b].x - s.pos.x) + Math.abs(level.blocks[b].y - s.pos.y)));
+      if (!ready.length) action = { type: 'wait' };
+      else if (adjacent(s.pos, level.blocks[ready[0]])) action = { type: 'cut', block: ready[0] };
+      else action = goBeside(level, s, level.blocks[ready[0]]);
+    }
+    const r = applyAction(s, action || { type: 'wait' });
+    s = r.ok ? r.state : applyAction(s, { type: 'wait' }).state;
+  }
+  return s;
+}
+for (const level of LEVELS.slice(6)) {
+  const blind = identityBlindGreedy(level);
+  check(`lake ${level.n} identity-blind greedy bot fails`,
+    blind.status !== 'won', `${blind.status}/${blind.lostReason} moves=${blind.moves}`);
 }
 
 for (const level of LEVELS) {

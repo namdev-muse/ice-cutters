@@ -1,7 +1,7 @@
-// The Ice Cutters v0.3.0 — sim smoke tests: thickening windows,
+// The Ice Cutters v0.5.0 — sim smoke tests: thickening windows,
 // named free denials, crack propagation, spoiled/rank verdicts,
-// sealed depth rules (defined, not binding) and their
-// rulesOverride behaviour.
+// depth rules (sealed I-VI, binding VII-XII) and their
+// rulesOverride ablation behaviour.
 import {
   VERSION, LEVELS, STAGES, stageAt, levelByN, createState,
   applyAction, legalActions, cutTarget, blockStage, rankFor,
@@ -22,21 +22,32 @@ const play = (s, actions, rules) => {
 };
 const mv = (dx, dy) => ({ type: 'move', dx, dy });
 
-check('version 0.3.0', VERSION === '0.3.0', VERSION);
-check('twelve lakes at M3', LEVELS.length === 12);
+check('version 0.5.0', VERSION === '0.5.0', VERSION);
+check('deliveredStages tracked in order', Array.isArray(createState(1).deliveredStages));
+check('twelve lakes at M4', LEVELS.length === 12);
 check('M3 quotas sawtooth (8/10/8/10/10/11, none a sled multiple)',
   [7, 8, 9, 10, 11, 12].every((n) => levelByN(n).quota % levelByN(n).sledCap !== 0) &&
   levelByN(7).quota === 8 && levelByN(8).quota === 10 &&
   levelByN(9).quota === 8 && levelByN(12).quota === 11);
 check('M3 lakes accept no spoiled ice',
   [7, 8, 9, 10, 11, 12].every((n) => levelByN(n).maxSpoiled === 0));
-check('VII-IX foreshadow their sealed rule in data + hint',
-  levelByN(7).thinCells.length >= 3 && /loaded sled/.test(levelByN(7).hint) &&
-  levelByN(8).whetstones.length >= 3 && /whetstone/.test(levelByN(8).hint) &&
-  levelByN(9).thawEvery > 0 && /thaw creeps/.test(levelByN(9).hint));
-check('X-XII carry all three depth systems in data',
-  [10, 11, 12].every((n) => levelByN(n).thinCells.length >= 3 &&
+check('VII binds sled weight alone, hint teaches it',
+  levelByN(7).rules.sledWeight && !levelByN(7).rules.sawWear &&
+  !levelByN(7).rules.thawFront && /too heavy for thin ice/.test(levelByN(7).hint));
+check('VIII binds saw wear alone, hint teaches it',
+  levelByN(8).rules.sawWear && !levelByN(8).rules.sledWeight &&
+  !levelByN(8).rules.thawFront && /dulls after three cuts/.test(levelByN(8).hint));
+check('IX binds the thaw front alone, hint teaches it',
+  levelByN(9).rules.thawFront && !levelByN(9).rules.sledWeight &&
+  !levelByN(9).rules.sawWear && /thaw front binds/.test(levelByN(9).hint));
+check('X-XII bind all three depth systems',
+  [10, 11, 12].every((n) => levelByN(n).rules.sledWeight &&
+    levelByN(n).rules.sawWear && levelByN(n).rules.thawFront &&
+    levelByN(n).thinCells.length >= 3 &&
     levelByN(n).whetstones.length >= 3 && levelByN(n).thawEvery > 0));
+check('M4 bound pars/budgets VII-XII (42/49 58/65 52/59 61/68 59/66 62/69)',
+  [[7,42,49],[8,58,65],[9,52,59],[10,61,68],[11,59,66],[12,62,69]]
+    .every(([n,p,b]) => levelByN(n).par === p && levelByN(n).budget === b));
 check('M2 quotas force two return hauls (7/7/8, none a sled multiple)',
   [4, 5, 6].every((n) => levelByN(n).quota % levelByN(n).sledCap !== 0 &&
     levelByN(n).quota > 2 * levelByN(n).sledCap));
@@ -57,9 +68,10 @@ check('stage names', STAGES.join(',') === 'thin,clear,deep,rotten');
 for (const l of LEVELS) {
   check(`lake ${l.n} par inside budget with slack`,
     l.par < l.budget && l.budget - l.par >= 5, `${l.par}/${l.budget}`);
-  check(`lake ${l.n} carries sealed-system data`,
+  check(`lake ${l.n} carries depth-system data`,
     l.thinCells.length > 0 && l.whetstones.length > 0 && l.thawEvery > 0);
-  check(`lake ${l.n} ships with depth rules sealed`, !l.rules);
+  check(`lake ${l.n} rules ${l.n <= 6 ? 'sealed' : 'bound'}`,
+    l.n <= 6 ? !l.rules : !!l.rules);
 }
 
 // Thickening window: thin -> clear x2 -> deep x2 -> rotten.
@@ -209,7 +221,7 @@ check('rotten after deep', stageAt(probe, 9) === 3);
     legalActions(createState(1)).length >= 3);
 }
 
-// Sealed depth rules: not binding in shipped lakes...
+// Depth rules sealed on I-VI: not binding there...
 {
   // Heavy sled crosses thin ice while sledWeight is sealed (III).
   let s = play(createState(3), [mv(1, 0), mv(0, -1), mv(1, 0), mv(0, -1),
@@ -230,6 +242,38 @@ check('rotten after deep', stageAt(probe, 9) === 3);
   for (let i = 0; i < 7; i++) s3 = applyAction(s3, { type: 'wait' }).state;
   check('sealed thaw front melts nothing',
     s3.thawRow === -1 && s3.shifts.every((v) => v === 0));
+}
+// ...and binding in the shipped VII-IX lakes (no override).
+{
+  // VII: a heavy sled is refused thin ice by name, free.
+  let s = createState(7);
+  s.sled = [{ good: true, stage: 1, points: 1 }, { good: true, stage: 1, points: 1 }];
+  s.pos = { x: 4, y: 2 }; // west of thin cell (5,2)
+  const heavy = applyAction(s, mv(1, 0));
+  check('VII shipped: heavy sled refused thin ice',
+    !heavy.ok && /too heavy for thin ice/.test(heavy.denial) && heavy.state.moves === 0,
+    heavy.denial);
+  s.sled = [{ good: true, stage: 1, points: 1 }];
+  check('VII shipped: light sled crosses thin ice', applyAction(s, mv(1, 0)).ok);
+  // VIII: fourth cut half-saws; whetstone restores the edge.
+  let s8 = createState(8);
+  s8.sawCuts = 3;
+  s8.pos = { x: 2, y: 4 }; // beside block 0 (2,5)
+  const half = applyAction(s8, { type: 'cut', block: 0 });
+  check('VIII shipped: dull saw half-cuts first',
+    half.ok && half.event.type === 'sawHalf' && half.state.blocks.includes(0));
+  const full = applyAction(half.state, { type: 'cut', block: 0 });
+  check('VIII shipped: second action frees it',
+    full.ok && full.event.type === 'cut' && !full.state.blocks.includes(0));
+  let s8b = createState(8);
+  s8b.sawCuts = 3; s8b.pos = { x: 1, y: 4 };
+  const honed = applyAction(s8b, mv(0, 1)); // onto whetstone (1,5)
+  check('VIII shipped: whetstone hones the saw',
+    honed.ok && honed.event.sharpened && honed.state.sawCuts === 0);
+  // IX: thaw front advances on cadence and melts north blocks.
+  let s9 = createState(9);
+  for (let i = 0; i < 11; i++) s9 = applyAction(s9, { type: 'wait' }).state;
+  check('IX shipped: thaw row taken at move 11', s9.thawRow === 0, s9.thawRow);
 }
 // ...and binding under rulesOverride (ablation surface).
 {
