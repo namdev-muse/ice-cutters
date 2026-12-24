@@ -1,8 +1,8 @@
-// The Ice Cutters v0.1.0 — pure deterministic sim.
+// The Ice Cutters v0.2.0 — pure deterministic sim.
 // No DOM, no randomness: cutter movement, ice thickening,
 // sawing, sled/dock verdicts, crack propagation and ranks live
 // here; the browser only animates them.
-export const VERSION = '0.1.0';
+export const VERSION = '0.2.0';
 
 // The cutter walks a discrete frozen-lake grid. Every action —
 // step, cut, unload, wait — costs one move, and every marked
@@ -25,7 +25,7 @@ export const VERSION = '0.1.0';
 // Depth systems, seeded at M1 and SEALED until M4 (taught
 // VII/VIII/IX alone, combined X-XII; each level will carry its
 // rules field then). Rules defined + ablation-tested here, data
-// present and displayed, not binding in the shipped M1 lakes:
+// present and displayed, not binding in the shipped lakes I-VI:
 //   sledWeight — a heavy sled (cap-1 or more aboard) cannot
 //                cross thin floor ice.
 //   sawWear    — the saw dulls after three cuts; a dull saw
@@ -99,6 +99,57 @@ export const LEVELS = [
     hint: 'No spoiled ice is accepted here, and every cut cracks the thin cells beside it into open water. Route so the cracks never strand the sled — wait (.) when early.',
     sky: [0x7aa4c8, 0xf0c48e], fog: 0xd8bc96, sun: 0xffcb8a,
     sunAt: [7, 4.5],
+  },
+  {
+    n: 4, name: 'The Broad Reach', place: 'East of the Pine Shore',
+    w: 8, h: 6, dock: { x: 0, y: 3 }, start: { x: 1, y: 3 },
+    blocks: [
+      B(2, 1, 2), B(4, 1, 5), B(6, 2, 7), B(2, 5, 14),
+      B(4, 5, 17), B(6, 4, 20), B(1, 0, 29), B(7, 0, 11),
+      B(7, 5, 26), B(3, 0, 32),
+    ],
+    thinCells: [[6, 1], [4, 3], [6, 5], [3, 2]],
+    whetstones: [[0, 0], [0, 5]],
+    thawEvery: 11,
+    quota: 7, sledCap: 3, maxSpoiled: 1,
+    par: 34, budget: 42,
+    hint: 'Quota seven means two returns to the lake. Cut the north arc, haul, cut the south arc — and keep one late block by the ice-house for the last load.',
+    sky: [0x74a0c4, 0xf2c184], fog: 0xd2b28c, sun: 0xffc47e,
+    sunAt: [6.5, 4.8],
+  },
+  {
+    n: 5, name: 'The Narrow Water', place: 'Where the Channel Pinches',
+    w: 8, h: 6, dock: { x: 0, y: 5 }, start: { x: 1, y: 5 },
+    blocks: [
+      B(1, 3, 1), B(3, 3, 4), B(5, 3, 7), B(2, 1, 15),
+      B(4, 1, 18), B(6, 2, 21), B(3, 5, 24), B(7, 0, 11),
+      B(7, 5, 25), B(0, 0, 31),
+    ],
+    thinCells: [[4, 4], [6, 3], [2, 2], [5, 2], [6, 5]],
+    whetstones: [[0, 2], [7, 3]],
+    thawEvery: 10,
+    quota: 7, sledCap: 3, maxSpoiled: 0,
+    par: 38, budget: 45,
+    hint: 'No spoiled ice is accepted, and the thin channel cracks shut behind your saw. Plan the walk home before you cut the far shore.',
+    sky: [0x6f9cc2, 0xf6c98f], fog: 0xcdb091, sun: 0xffd09a,
+    sunAt: [6, 5.4],
+  },
+  {
+    n: 6, name: 'The Morning Haul', place: 'Under a Higher Sun',
+    w: 9, h: 6, dock: { x: 0, y: 2 }, start: { x: 1, y: 2 },
+    blocks: [
+      B(2, 0, 2), B(4, 0, 5), B(6, 1, 8), B(2, 5, 15),
+      B(4, 5, 18), B(6, 4, 21), B(1, 3, 28), B(3, 2, 31),
+      B(8, 0, 12), B(8, 5, 25), B(7, 2, 35),
+    ],
+    thinCells: [[5, 2], [5, 3], [3, 3], [7, 4], [4, 2]],
+    whetstones: [[0, 0], [0, 5]],
+    thawEvery: 9,
+    quota: 8, sledCap: 3, maxSpoiled: 0,
+    par: 36, budget: 43,
+    hint: 'Eight blocks under a higher sun. The thin spine down the middle cracks with every neighbouring cut — cross it early, or walk around the water you make.',
+    sky: [0x6a98c4, 0xf9d8a8], fog: 0xd8c09c, sun: 0xffe0ae,
+    sunAt: [5.5, 6],
   },
 ];
 

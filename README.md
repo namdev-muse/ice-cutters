@@ -34,13 +34,25 @@ frost-stamp below S).
 Meet the quota before the thaw (the move budget). Rank S/A/B is
 graded against solver par.
 
-## Lakes (v0.1.0)
+## Lakes (v0.2.0)
 
 | Lake | Name | Quota | Par | Thaw |
 | --- | --- | --- | --- | --- |
 | I | The First Cutting | 3 | 11 | 17 |
 | II | The Long Haul | 4 | 16 | 23 |
 | III | The Cutter's Round | 5 | 24 | 32 |
+| IV | The Broad Reach | 7 | 34 | 42 |
+| V | The Narrow Water | 7 | 38 | 45 |
+| VI | The Morning Haul | 8 | 36 | 43 |
+
+Lakes IV–VI widen the lake (8×6, 8×6, 9×6) and force two
+return hauls — quotas of seven and eight against a three-block
+sled. The spoiled allowance tightens to none from Lake V, the
+thin cells form channels and a spine that crack shut behind
+your saw, and the light relights toward full morning as the
+delivered pile grows beside the dock.
+
+![Lake VI, two hauls docked](docs/screenshots/lake6-1280x720.png)
 
 More lakes are on the way (twelve planned). Sealed rules wait on
 the board, binding one at a time in the deeper lakes:
