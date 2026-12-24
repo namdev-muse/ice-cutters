@@ -1,5 +1,26 @@
 # The Ice Cutters — devlog
 
+## v0.2.0 — the broad reach (M2)
+
+Lakes IV–VI join the board: The Broad Reach (8×6, quota 7,
+par 34), The Narrow Water (8×6, quota 7, par 38, no spoiled
+ice accepted) and The Morning Haul (9×6, quota 8, par 36).
+Sawtooth pacing — IV is the rest beat after III, V is the
+spike where the thin channel cracks shut behind the saw, VI
+is the quota climax under a higher sun.
+
+- Quotas force two return hauls (7/7/8 against a 3-block
+  sled); spoiled allowance tightens 1 → 0 → 0; crack routes
+  get meaner (thin channel on V, thin spine on VI).
+- Light relights toward morning per lake (sky, fog, sun
+  height/colour); the delivered pile beside the dock now
+  stacks four wide so an eight-block haul reads at a glance.
+- Pars certified by the exact BFS solver; seeded random bot
+  clears 0.00% on all six lakes (4000 trials each);
+  always-cut-nearest, never-unload-early and no-input bots
+  fail IV–VI. Binding a sealed depth rule never eases a lake
+  (thaw front strictly bites on V, 39 vs 38).
+
 ## v0.1.0 — first cutting (M1 core)
 
 Three lakes on a dawn frozen lake: walk the grid, saw marked
