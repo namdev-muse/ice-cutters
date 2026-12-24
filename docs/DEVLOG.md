@@ -1,5 +1,42 @@
 # The Ice Cutters — devlog
 
+## v0.5.0 — dawn max-out (M5)
+
+The PEAK pass: pines grounded on snow mounds inside a tighter
+shore ring (no more floaters in the sky), two smooth hill ridges
+instead of one hard-edged row, the delivered pile rebuilt as a
+three-wide stack clear of the ice-house wall showing every block
+in true delivery order (quota and sled pips now read in load
+order too, not deep-first), a bobbing amber chevron over the saw
+target so it reads even with the cutter's back to camera, flatter
+sled load so the cutter stays visible facing south, thin floor
+ice greyer and crack-heavier against bluer thin blocks, horn
+buttons and a fur collar on the coat, and an ice-dust burst at
+the dock on every unload.
+
+## v0.4.0 — the rules bind (M4)
+
+The three depth systems unseal, one at a time: **sled weight**
+on VII The Singing Ice (par 42 — two or more aboard and thin
+ice refuses the sled), **saw wear** on VIII The Dull Edge
+(par 58 — the edge dulls after three cuts, whetstone stops
+hone it) and the **thaw front** on IX The Thaw Line (par 52 —
+a row melts back to thin from the north shore every eleven
+moves). X The Three Rules (61), XI The Long Morning (59) and
+XII The Last Haul (62) bind all three; budgets rise with par.
+
+- The tally-board chips go live per lake: sled light/heavy,
+  saw keen/dull/half-sawn, thaw row and cadence countdown.
+  Unbound rules stay sealed "?" chips. The thaw front paints
+  a melt sheen over each row it takes and announces itself.
+- Click-to-step pathing now routes a heavy sled around thin
+  ice instead of walking into the refusal.
+- Solver ablation flips direction: unbinding VII–XII is
+  strictly easier (41/57/51/59/57/60 vs bound pars), so the
+  rules bite; an identity-blind greedy bot that ignores crack
+  routes and all three rules fails every bound lake, as do
+  the random and one-strategy bots.
+
 ## v0.3.0 — the full board (M3)
 
 Lakes VII–XII complete the twelve: The Singing Ice (quota 8,
