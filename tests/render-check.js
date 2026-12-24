@@ -1,4 +1,4 @@
-// The Ice Cutters v0.1.0 — headless render check: ice-house
+// The Ice Cutters v0.2.0 — headless render check: ice-house
 // sign-board menu over the live lake, keyboard playthrough of
 // lake I at par, named denials, lake III mid-play with cracked
 // water, settings wiring, size sweep (1280x720 / 2560x1080 /
@@ -23,10 +23,10 @@ const state = () => page.evaluate(() => window.__ice.state());
 try {
   await game.goto('?unlock=1');
   let s = await state();
-  check('hook reports version 0.1.0', s.version === '0.1.0', s.version);
+  check('hook reports version 0.2.0', s.version === '0.2.0', s.version);
   check('menu first', s.screen === 'menu', s.screen);
   check('menu title visible', await page.locator('.title').isVisible());
-  check('three lake cards', await page.locator('.lake-card').count() === 3);
+  check('six lake cards', await page.locator('.lake-card').count() === 6);
   check('sealed rule chips on menu',
     await page.locator('#menu-chips .chip.sealed').count() === 3);
   await page.waitForTimeout(700);
@@ -133,22 +133,71 @@ try {
     s.sledGood === 2 && s.water >= 2, JSON.stringify(s));
   await shotCheck(game, path.join(SHOTS, 'lake3-1280x720.png'));
 
+  // Lakes IV-VI deep links + lake VI solver line at par 36:
+  // north arc, south arc, final pair beside the ice-house.
+  for (const n of [4, 5]) {
+    await game.goto(`?level=${n}&unlock=1`);
+    await page.waitForTimeout(500);
+    s = await state();
+    check(`lake ${n} deep link starts in play`,
+      s.screen === 'play' && s.level === n, JSON.stringify(s));
+    await shotCheck(game, path.join(SHOTS, `lake${n}-1280x720.png`));
+  }
+  await game.goto('?level=6&unlock=1');
+  await page.waitForTimeout(500);
+  s = await state();
+  check('lake VI deep link starts, par 36, quota 8',
+    s.screen === 'play' && s.level === 6 && s.par === 36 && s.quota === 8,
+    JSON.stringify(s));
+  const mv = (dx, dy) => ({ type: 'move', dx, dy });
+  const line6 = [mv(1, 0), mv(0, -1), { type: 'cut', block: 0 },
+    mv(1, 0), mv(1, 0), { type: 'cut', block: 1 }, mv(1, 0),
+    { type: 'wait' }, { type: 'cut', block: 2 }, mv(-1, 0),
+    mv(-1, 0), mv(-1, 0), mv(-1, 0), mv(0, 1),
+    { type: 'unload' }, mv(1, 0), mv(0, 1), mv(0, 1),
+    { type: 'cut', block: 3 }, mv(1, 0), mv(1, 0),
+    { type: 'cut', block: 4 }, mv(1, 0), { type: 'cut', block: 5 },
+    mv(-1, 0), mv(-1, 0), mv(-1, 0), mv(0, -1), mv(0, -1),
+    mv(-1, 0), { type: 'unload' }];
+  for (const a of line6) {
+    await page.evaluate((action) => window.__ice.act(action), a);
+    await page.waitForTimeout(300);
+  }
+  s = await state();
+  check('lake VI two hauls docked: six at the pile, still playing',
+    s.delivered === 6 && s.moves === 31 && s.status === 'playing',
+    JSON.stringify(s));
+  await shotCheck(game, path.join(SHOTS, 'lake6-1280x720.png'));
+  for (const a of [{ type: 'cut', block: 6 }, mv(1, 0),
+    { type: 'cut', block: 7 }, mv(-1, 0), { type: 'unload' }]) {
+    await page.evaluate((action) => window.__ice.act(action), a);
+    await page.waitForTimeout(300);
+  }
+  await page.waitForFunction(() => window.__ice.state().screen === 'win', null, { timeout: 15000 });
+  await page.waitForTimeout(900);
+  s = await state();
+  check('lake VI hauled at par 36, rank S, eight delivered',
+    s.screen === 'win' && s.moves === 36 && s.rank === 'S' && s.delivered === 8,
+    JSON.stringify(s));
+  await shotCheck(game, path.join(SHOTS, 'win6-1280x720.png'));
+
   // Size sweep: ultrawide + portrait, menu and active play
-  // (lake III is the widest grid, so it owns the sweep).
+  // (lake VI is the widest grid, so it owns the sweep).
   await page.setViewportSize({ width: 2560, height: 1080 });
+  await game.goto('?level=6&unlock=1');
   await page.waitForTimeout(600);
-  await shotCheck(game, path.join(SHOTS, 'lake3-2560x1080.png'));
+  await shotCheck(game, path.join(SHOTS, 'lake6-2560x1080.png'));
   await game.goto('?unlock=1');
   await page.waitForTimeout(600);
   await shotCheck(game, path.join(SHOTS, 'menu-2560x1080.png'));
   await page.setViewportSize({ width: 1080, height: 2340 });
   await page.waitForTimeout(600);
   await shotCheck(game, path.join(SHOTS, 'menu-1080x2340.png'));
-  await game.goto('?level=3&unlock=1');
+  await game.goto('?level=6&unlock=1');
   await page.waitForTimeout(600);
   s = await state();
-  check('portrait lake III starts', s.screen === 'play' && s.level === 3);
-  await shotCheck(game, path.join(SHOTS, 'lake3-1080x2340.png'));
+  check('portrait lake VI starts', s.screen === 'play' && s.level === 6);
+  await shotCheck(game, path.join(SHOTS, 'lake6-1080x2340.png'));
 
   check('no console/page errors', game.errors.length === 0, game.errors.join(' | '));
 } finally {

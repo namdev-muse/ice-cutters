@@ -1,4 +1,4 @@
-// The Ice Cutters v0.1.0 — sim smoke tests: thickening windows,
+// The Ice Cutters v0.2.0 — sim smoke tests: thickening windows,
 // named free denials, crack propagation, spoiled/rank verdicts,
 // sealed depth rules (defined, not binding) and their
 // rulesOverride behaviour.
@@ -22,8 +22,24 @@ const play = (s, actions, rules) => {
 };
 const mv = (dx, dy) => ({ type: 'move', dx, dy });
 
-check('version 0.1.0', VERSION === '0.1.0', VERSION);
-check('three lakes at M1', LEVELS.length === 3);
+check('version 0.2.0', VERSION === '0.2.0', VERSION);
+check('six lakes at M2', LEVELS.length === 6);
+check('M2 quotas force two return hauls (7/7/8, none a sled multiple)',
+  [4, 5, 6].every((n) => levelByN(n).quota % levelByN(n).sledCap !== 0 &&
+    levelByN(n).quota > 2 * levelByN(n).sledCap));
+check('spoiled allowance tightens IV->VI (1, then none)',
+  levelByN(4).maxSpoiled === 1 && levelByN(5).maxSpoiled === 0 &&
+  levelByN(6).maxSpoiled === 0);
+check('grids grow IV->VI (8x6, 8x6, 9x6)',
+  levelByN(4).w === 8 && levelByN(5).w === 8 && levelByN(6).w === 9);
+check('no block/thin/whetstone/dock/start cell collisions on any lake',
+  LEVELS.every((l) => {
+    const cells = [...l.blocks.map((b) => `${b.x},${b.y}`),
+      ...l.thinCells.map(([x, y]) => `${x},${y}`),
+      ...l.whetstones.map(([x, y]) => `${x},${y}`),
+      `${l.dock.x},${l.dock.y}`, `${l.start.x},${l.start.y}`];
+    return new Set(cells).size === cells.length;
+  }));
 check('stage names', STAGES.join(',') === 'thin,clear,deep,rotten');
 for (const l of LEVELS) {
   check(`lake ${l.n} par inside budget with slack`,
