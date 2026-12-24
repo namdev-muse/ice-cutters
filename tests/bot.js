@@ -1,4 +1,4 @@
-// The Ice Cutters v0.2.0 — bot harness: exact BFS solver
+// The Ice Cutters v0.3.0 — bot harness: exact BFS solver
 // certifies par per lake; seeded random bot clears ~0%;
 // one-strategy bots (always-cut-nearest, never-unload-early,
 // no-input) fail; depth-rule ablation (rules bound via
@@ -91,6 +91,28 @@ for (const level of LEVELS) {
   check('saw wear strictly bites on lake II', saw2 && saw2.moves > levelByN(2).par, saw2 && saw2.moves);
   const weight3 = solve(levelByN(3), { sledWeight: true }, 40);
   check('sled weight strictly bites on lake III', weight3 && weight3.moves > levelByN(3).par, weight3 && weight3.moves);
+  // M3: VII-IX par lines already respect their M4 rule, and the
+  // rule strictly bites there; X-XII combined binding is
+  // solvable and strictly harder than the sealed shipped game.
+  const taught = [
+    [7, 'sledWeight', { sledWeight: true }],
+    [8, 'sawWear', { sawWear: true }],
+    [9, 'thawFront', { thawFront: true }],
+  ];
+  for (const [n, name, rules] of taught) {
+    const bound = solve(levelByN(n), rules, levelByN(n).budget + 8);
+    check(`lake ${n} ${name} bound solvable and strictly bites (M4-ready)`,
+      bound && bound.moves > levelByN(n).par, bound && bound.moves);
+    if (bound) console.log(`  lake ${n} ${name} bound par ${bound.moves} vs sealed ${levelByN(n).par}`);
+  }
+  for (const n of [10, 11, 12]) {
+    const bound = solve(levelByN(n),
+      { sledWeight: true, sawWear: true, thawFront: true },
+      levelByN(n).budget + 8);
+    check(`lake ${n} all-rules bound solvable and strictly bites (M4-ready)`,
+      bound && bound.moves > levelByN(n).par, bound && bound.moves);
+    if (bound) console.log(`  lake ${n} all-rules bound par ${bound.moves} vs sealed ${levelByN(n).par}`);
+  }
 }
 
 // ---- seeded random bot ----

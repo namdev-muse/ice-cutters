@@ -1,4 +1,4 @@
-// The Ice Cutters v0.2.0 — sim smoke tests: thickening windows,
+// The Ice Cutters v0.3.0 — sim smoke tests: thickening windows,
 // named free denials, crack propagation, spoiled/rank verdicts,
 // sealed depth rules (defined, not binding) and their
 // rulesOverride behaviour.
@@ -22,8 +22,21 @@ const play = (s, actions, rules) => {
 };
 const mv = (dx, dy) => ({ type: 'move', dx, dy });
 
-check('version 0.2.0', VERSION === '0.2.0', VERSION);
-check('six lakes at M2', LEVELS.length === 6);
+check('version 0.3.0', VERSION === '0.3.0', VERSION);
+check('twelve lakes at M3', LEVELS.length === 12);
+check('M3 quotas sawtooth (8/10/8/10/10/11, none a sled multiple)',
+  [7, 8, 9, 10, 11, 12].every((n) => levelByN(n).quota % levelByN(n).sledCap !== 0) &&
+  levelByN(7).quota === 8 && levelByN(8).quota === 10 &&
+  levelByN(9).quota === 8 && levelByN(12).quota === 11);
+check('M3 lakes accept no spoiled ice',
+  [7, 8, 9, 10, 11, 12].every((n) => levelByN(n).maxSpoiled === 0));
+check('VII-IX foreshadow their sealed rule in data + hint',
+  levelByN(7).thinCells.length >= 3 && /loaded sled/.test(levelByN(7).hint) &&
+  levelByN(8).whetstones.length >= 3 && /whetstone/.test(levelByN(8).hint) &&
+  levelByN(9).thawEvery > 0 && /thaw creeps/.test(levelByN(9).hint));
+check('X-XII carry all three depth systems in data',
+  [10, 11, 12].every((n) => levelByN(n).thinCells.length >= 3 &&
+    levelByN(n).whetstones.length >= 3 && levelByN(n).thawEvery > 0));
 check('M2 quotas force two return hauls (7/7/8, none a sled multiple)',
   [4, 5, 6].every((n) => levelByN(n).quota % levelByN(n).sledCap !== 0 &&
     levelByN(n).quota > 2 * levelByN(n).sledCap));
