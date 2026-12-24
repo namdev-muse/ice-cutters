@@ -1,5 +1,35 @@
 # The Ice Cutters — devlog
 
+## v0.3.0 — the full board (M3)
+
+Lakes VII–XII complete the twelve: The Singing Ice (quota 8,
+par 41), The Dull Edge (10, par 57), The Thaw Line (8, par
+51), The Three Rules (10, par 59), The Long Morning (10, par
+57) and The Last Haul (11, par 60). No spoiled ice is accepted
+from VII on; the light stands at full morning by XII.
+
+- Sawtooth pacing: VII/IX rest beats around the VIII spike,
+  X–XII combined-rule country, XII the eleven-block climax.
+  Three hauls plus a final load by the ice-house; east-shore
+  hauls run south-to-north on XI/XII.
+- Depth systems still sealed, now foreshadowed in the lakes
+  that will bind them: VII's thin crossings sing under a
+  loaded sled, VIII's whetstone stops sit on every haul route,
+  IX's thaw line creeps from the north shore. Par lines
+  already respect the M4 rules — binding sled weight on VII
+  (42 vs 41), saw wear on VIII (58 vs 57), the thaw front on
+  IX (52 vs 51) and all three on X/XI/XII (61/59/62 vs
+  59/57/60) is strictly harder, never easier.
+- Pars certified by the exact BFS solver; seeded random and
+  one-strategy bots fail the new lakes (see `tests/bot.js`).
+- Menu board refit so all twelve lake cards sit on the
+  sign-board at desktop size without scrolling.
+- Baseline visual scorecard logged for the M5 max-out pass:
+  strong sign-board/tally-board identity and stage legibility;
+  known gaps are the floating pine, hard hill edge, dock-pip
+  order, saw-target ring facing and the ice-house sitting
+  partly behind the HUD card on west-dock lakes.
+
 ## v0.2.0 — the broad reach (M2)
 
 Lakes IV–VI join the board: The Broad Reach (8×6, quota 7,
