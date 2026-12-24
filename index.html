@@ -6,7 +6,7 @@
 <title>The Ice Cutters</title>
 <meta name="description" content="A 3D frozen-lake ice-harvest puzzle. Walk the dawn ice, saw each block in its clear window, load the sled and haul the quota to the ice-house before the thaw.">
 <link rel="icon" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=0.3.0">
+<link rel="stylesheet" href="style.css?v=0.5.0">
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
 </script>
@@ -93,9 +93,12 @@
     graded against par.</p>
     <p><strong>Q/E</strong> turn the view, <strong>R</strong> starts again
     free, <strong>P</strong> pauses, <strong>M</strong> mutes. Every refusal
-    is named and free. Deeper lakes bind the sealed rules one at a time:
-    <strong>sled weight</strong> (VII), <strong>saw wear</strong> (VIII) and
-    the <strong>thaw front</strong> (IX). X–XII bind all three.</p>
+    is named and free. Deeper lakes bind three more rules, one at a time:
+    <strong>sled weight</strong> (VII — a sled with two or more aboard is
+    too heavy for thin ice), <strong>saw wear</strong> (VIII — the edge
+    dulls after three cuts; whetstone stops hone it) and the
+    <strong>thaw front</strong> (IX — a row melts back to thin from the
+    north shore on its cadence). X–XII bind all three.</p>
     <button class="haul-btn close-btn" data-close="how"><span>Back to the ice</span></button>
   </section>
 </div>
@@ -139,6 +142,6 @@
   </section>
 </div>
 
-<script type="module" src="game.js?v=0.3.0"></script>
+<script type="module" src="game.js?v=0.5.0"></script>
 </body>
 </html>

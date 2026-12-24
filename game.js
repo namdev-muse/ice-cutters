@@ -1,4 +1,4 @@
-// The Ice Cutters v0.3.0 — browser presentation.
+// The Ice Cutters v0.5.0 — browser presentation.
 // Deterministic sim in physics.js; this file renders the dawn
 // lake (Three.js 0.160.0), animates the cutter and sled, and
 // turns discrete taps/keys into sim actions. No oracle: ice
@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import {
   VERSION, LEVELS, STAGES, levelByN, createState, applyAction,
   cutTarget, blockStage, adjacent,
-} from './physics.js?v=0.3.0';
+} from './physics.js?v=0.5.0';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -125,18 +125,47 @@ scene.add(sunDisc);
 // ---- materials: dawn lake palette, authored for this game ----
 const std = (color, rough = 0.85, extra = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: rough, ...extra });
+// Painted-wood grain: pale base so material colour carries the
+// hue, grain streaks + plank seams multiply through.
+function woodTexture() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#f4ece2'; g.fillRect(0, 0, 256, 256);
+  let t = 1234567;
+  const rnd = () => { t = (Math.imul(t, 1103515245) + 12345) & 0x7fffffff; return t / 0x7fffffff; };
+  for (let i = 0; i < 130; i++) {
+    g.strokeStyle = `rgba(120,84,52,${0.08 + rnd() * 0.2})`;
+    g.lineWidth = 0.7 + rnd() * 1.8;
+    const y = rnd() * 256;
+    g.beginPath(); g.moveTo(0, y);
+    for (let x = 0; x <= 256; x += 32) g.lineTo(x, y + (rnd() - 0.5) * 5);
+    g.stroke();
+  }
+  for (let i = 0; i < 9; i++) { // knots
+    const x = rnd() * 256, y = rnd() * 256;
+    g.strokeStyle = 'rgba(96,64,38,0.5)'; g.lineWidth = 1.4;
+    g.beginPath(); g.ellipse(x, y, 3 + rnd() * 4, 2 + rnd() * 2.5, 0, 0, 7); g.stroke();
+  }
+  g.fillStyle = 'rgba(80,54,32,0.55)';
+  for (let y = 0; y <= 256; y += 64) g.fillRect(0, y, 256, 2.5); // plank seams
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+const WOOD_TEX = woodTexture();
 const M = {
   snow: std(0xf2f6f9, 0.95),
   snowShade: std(0xd9e6ee, 0.95),
   pine: std(0x2e5741, 0.9),
   pineDark: std(0x234433, 0.9),
   trunk: std(0x5a4230, 0.95),
-  houseRed: std(0x9c3a24, 0.85),
-  houseDark: std(0x732a1a, 0.9),
+  houseRed: std(0x9c3a24, 0.85, { map: WOOD_TEX }),
+  houseDark: std(0x732a1a, 0.9, { map: WOOD_TEX }),
   roof: std(0x4a3a34, 0.9),
-  wood: std(0x9a7350, 0.9),
-  woodDark: std(0x6e4f33, 0.92),
-  woodPale: std(0xc4a173, 0.9),
+  wood: std(0x9a7350, 0.9, { map: WOOD_TEX }),
+  woodDark: std(0x6e4f33, 0.92, { map: WOOD_TEX }),
+  woodPale: std(0xc4a173, 0.9, { map: WOOD_TEX }),
   iron: std(0x3c4650, 0.55, { metalness: 0.55 }),
   steel: std(0xb9c8d2, 0.35, { metalness: 0.75 }),
   coat: std(0xa83c26, 0.92),
@@ -155,7 +184,7 @@ const M = {
 // frame reads. thin = pale flat sheet, clear = bright cyan-blue,
 // deep = tall sapphire, rotten = opaque white crumble.
 const STAGE_STYLE = [
-  { color: 0xa9c9d8, h: 0.22, opacity: 0.92, emissive: 0x000000 },
+  { color: 0x7fb8d4, h: 0.22, opacity: 0.92, emissive: 0x000000 },
   { color: 0x37b6e8, h: 0.52, opacity: 0.94, emissive: 0x0a4a66 },
   { color: 0x1456c8, h: 0.78, opacity: 0.97, emissive: 0x0a2a66 },
   { color: 0xf4f1e8, h: 0.44, opacity: 1, emissive: 0x000000 },
@@ -181,7 +210,7 @@ let state = createState(1);
 let screen = 'menu'; // menu | play | pause | win | lost
 let world = null;
 let cutter = null, sledGroup = null, blockMeshes = [], waterMeshes = new Map();
-let dockPile = null, targetRing = null, snowPoints = null;
+let dockPile = null, targetRing = null, targetChevron = null, snowPoints = null, thawMeshes = [];
 let cutterPos = new THREE.Vector3(), cutterTarget = new THREE.Vector3();
 let facing = Math.PI / 2, facingTarget = Math.PI / 2;
 let azimuth = -0.3, azimuthTarget = -0.3;
@@ -331,7 +360,7 @@ function buildIceHouse() {
   ramp.position.copy(p);
   ramp.userData.dock = true;
   dockPile = new THREE.Group();
-  dockPile.position.set(p.x - 0.55, 0.1, p.z + 1.5);
+  dockPile.position.set(p.x + 0.1, 0.1, p.z + 1.72);
   return { house: g, ramp };
 }
 
@@ -359,7 +388,7 @@ function syncSledLoad() {
   if (!sledGroup) return;
   sledGroup.children.filter((c) => c.name === 'load').forEach((c) => sledGroup.remove(c));
   state.sled.forEach((item, i) => {
-    const b = box(0.6, 0.42, 0.6, stageMats[item.stage], (i - 1) * 0.14, 0.68 + i * 0.17, -0.34 + i * 0.34);
+    const b = box(0.56, 0.38, 0.56, stageMats[item.stage], (i - 1) * 0.17, 0.64 + i * 0.1, -0.36 + i * 0.36);
     b.name = 'load';
     b.rotation.y = (i - 1) * 0.16;
     sledGroup.add(b);
@@ -367,10 +396,11 @@ function syncSledLoad() {
   // Delivered pile beside the dock grows block by block.
   if (dockPile) {
     dockPile.clear();
-    for (let i = 0; i < state.delivered; i++) {
-      const b = box(0.66, 0.44, 0.66, stageMats[i < state.deliveredDeep ? 2 : 1],
-        (i % 2) * 0.72 - 0.36, 0.22 + Math.floor(i / 4) * 0.46,
-        (Math.floor(i / 2) % 2) * 0.72 - 0.36);
+    const good = (state.deliveredStages || []).filter((s) => s === 1 || s === 2);
+    for (let i = 0; i < good.length; i++) {
+      const b = box(0.62, 0.42, 0.62, stageMats[good[i]],
+        (i % 3 - 1) * 0.68, 0.21 + Math.floor(i / 6) * 0.45,
+        (Math.floor(i / 3) % 2) * 0.68 - 0.34);
       b.rotation.y = i * 0.22;
       dockPile.add(b);
     }
@@ -392,6 +422,15 @@ function buildCutter() {
   const belt = cyl(0.33, 0.34, 0.1, M.boots, 12);
   belt.position.y = 0.72;
   g.add(coat, coatSkirt, belt);
+  for (let i = 0; i < 3; i++) { // horn buttons down the coat front
+    const btn = ball(0.035, M.woodDark, 7);
+    btn.position.set(0, 1.12 - i * 0.17, 0.27 - i * 0.02);
+    btn.castShadow = false;
+    g.add(btn);
+  }
+  const collar = cyl(0.27, 0.31, 0.12, M.fur, 12);
+  collar.position.y = 1.2;
+  g.add(collar);
   for (const side of [-0.33, 0.33]) {
     const arm = cyl(0.075, 0.085, 0.56, M.coat, 8);
     arm.position.set(side, 0.95, 0.02);
@@ -464,6 +503,7 @@ function buildWorld() {
   scene.add(world);
   blockMeshes = [];
   waterMeshes = new Map();
+  thawMeshes = [];
 
   skyDome.material.map = skyTexture(level.sky[0], level.sky[1]);
   skyDome.material.needsUpdate = true;
@@ -508,20 +548,20 @@ function buildWorld() {
     const p = cellToWorld(x, y);
     const thin = new THREE.Mesh(
       new THREE.BoxGeometry(CELL - 0.16, 0.05, CELL - 0.16),
-      std(0xf0f4f2, 0.6, { transparent: true, opacity: 0.88 }));
+      std(0xe6eae6, 0.85, { transparent: true, opacity: 0.94 }));
     thin.position.set(p.x, 0.045, p.z);
     thin.receiveShadow = true;
     world.add(thin);
     const rnd = jitter(300 + x * 31 + y * 57);
     for (let i = 0; i < 5; i++) {
-      const crack = box(0.38 + rnd() * 0.5, 0.018, 0.026, std(0x5a86a0, 0.6),
+      const crack = box(0.42 + rnd() * 0.55, 0.02, 0.04, std(0x3d637c, 0.65),
         p.x + (rnd() - 0.5) * 0.8, 0.075, p.z + (rnd() - 0.5) * 0.8);
       crack.rotation.y = rnd() * Math.PI;
       crack.castShadow = false;
       world.add(crack);
     }
   }
-  // Whetstone stops (sealed system, displayed from M1).
+  // Whetstone stops (saw wear binds from VIII; shown from M1).
   for (const [x, y] of level.whetstones) {
     const p = cellToWorld(x, y);
     const stone = cyl(0.34, 0.42, 0.3, M.whetstone, 9);
@@ -555,8 +595,28 @@ function buildWorld() {
     new THREE.TorusGeometry(0.82, 0.045, 8, 36),
     new THREE.MeshBasicMaterial({ color: 0xe8a33d }));
   targetRing.rotation.x = Math.PI / 2;
-  targetRing.position.y = 0.07;
+  targetRing.position.y = 0.1;
   world.add(targetRing);
+  targetChevron = new THREE.Mesh(
+    new THREE.ConeGeometry(0.24, 0.42, 4),
+    new THREE.MeshBasicMaterial({ color: 0xe8a33d }));
+  targetChevron.rotation.x = Math.PI;
+  targetChevron.rotation.y = Math.PI / 4;
+  world.add(targetChevron);
+
+  // Thaw-front sheen: one translucent melt sheet per row, shown
+  // as the front takes it (binds from IX; hidden while sealed).
+  for (let y = 0; y < level.h; y++) {
+    const p = cellToWorld(0, y);
+    const sheen = new THREE.Mesh(
+      new THREE.BoxGeometry(level.w * CELL - 0.1, 0.03, CELL - 0.12),
+      std(0x7fb8c9, 0.22, { transparent: true, opacity: 0.42 }));
+    sheen.position.set(0, 0.065, p.z);
+    sheen.visible = false;
+    sheen.receiveShadow = true;
+    world.add(sheen);
+    thawMeshes[y] = sheen;
+  }
 
   // Snow banks, pine shore, hills — layered background.
   const rnd = jitter(99 + level.n * 13);
@@ -573,24 +633,36 @@ function buildWorld() {
   for (let i = 0; i < 15; i++) {
     const pine = buildPine(rnd, 0.95 + rnd() * 0.85);
     pine.position.set(-lakeW / 2 - 5 + i * ((lakeW + 10) / 14) + (rnd() - 0.5) * 1.6,
-      -0.2, -lakeH / 2 - 6.2 - rnd() * 3.2);
+      -0.34, -lakeH / 2 - 6.2 - rnd() * 3.2);
     pine.rotation.y = rnd() * Math.PI;
     world.add(pine);
   }
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 34; i++) {
     const a = rnd() * Math.PI * 2;
-    const dist = 15 + rnd() * 17;
-    const x = Math.cos(a) * dist, z = Math.sin(a) * dist - 4;
-    if (z > lakeH / 2 + 6 && Math.abs(x) < lakeW / 2 + 4) continue; // keep south view open
+    const dist = 13.5 + rnd() * 9;
+    const x = Math.cos(a) * dist * 1.25, z = Math.sin(a) * dist - 3;
+    if (z > lakeH / 2 + 5 && Math.abs(x) < lakeW / 2 + 5) continue; // keep south view open
+    if (Math.abs(x) < lakeW / 2 + 3.4 && Math.abs(z) < lakeH / 2 + 3.4) continue;
+    const mound = ball(1.15 + rnd() * 0.7, M.snowShade, 12);
+    mound.scale.y = 0.22;
+    mound.position.set(x, -0.24, z);
+    mound.receiveShadow = true;
+    world.add(mound);
     const pine = buildPine(rnd, 0.85 + rnd() * 0.9);
-    pine.position.set(x, -0.2, z);
+    pine.position.set(x, -0.32, z);
     pine.rotation.y = rnd() * Math.PI;
     world.add(pine);
   }
-  for (let i = 0; i < 7; i++) {
-    const hill = ball(13 + rnd() * 15, i % 2 ? M.hillFar : M.hill, 12);
-    hill.scale.y = 0.3;
-    hill.position.set(-52 + i * 17 + rnd() * 6, -1.2, -38 - rnd() * 12);
+  for (let i = 0; i < 8; i++) { // far ridge, then nearer ridge
+    const far = ball(20 + rnd() * 14, M.hillFar, 28);
+    far.scale.y = 0.24;
+    far.position.set(-72 + i * 20 + rnd() * 7, -2.6, -58 - rnd() * 10);
+    far.castShadow = false;
+    world.add(far);
+    const hill = ball(14 + rnd() * 11, M.hill, 28);
+    hill.scale.y = 0.27;
+    hill.position.set(-58 + i * 17 + rnd() * 6, -2.2, -42 - rnd() * 8);
+    hill.castShadow = false;
     world.add(hill);
   }
   // Falling snow.
@@ -645,13 +717,15 @@ function burst(pos, color, count = 16, speed = 2.2) {
 }
 
 // ---- HUD / screens ----
-function pips(el, total, filled, deepCount = 0, spoiledFlags = null) {
+function pips(el, total, stages) {
   el.innerHTML = '';
   for (let i = 0; i < total; i++) {
     const s = document.createElement('span');
     s.className = 'pip';
-    if (spoiledFlags && spoiledFlags[i]) s.classList.add('spoiled');
-    else if (i < filled) s.classList.add(i < deepCount ? 'deep' : 'full');
+    const st = stages[i];
+    if (st === 2) s.classList.add('deep');
+    else if (st === 1) s.classList.add('full');
+    else if (st !== undefined) s.classList.add('spoiled');
     el.appendChild(s);
   }
 }
@@ -662,16 +736,43 @@ function currentTarget() {
   }
   return cutTarget(state);
 }
+const RULE_CHIPS = [
+  ['sledWeight', 'Sled weight', 'VII'],
+  ['sawWear', 'Saw wear', 'VIII'],
+  ['thawFront', 'Thaw front', 'IX'],
+];
+function ruleChipState(key) {
+  if (key === 'sledWeight') {
+    return state.sled.length >= level.sledCap - 1
+      ? 'Sled weight · heavy — no thin ice' : 'Sled weight · light';
+  }
+  if (key === 'sawWear') {
+    return state.sawHalf >= 0 ? 'Saw wear · half-sawn'
+      : state.sawCuts >= 3 ? 'Saw wear · dull — hone it'
+      : `Saw wear · keen ${3 - state.sawCuts} left`;
+  }
+  const next = level.thawEvery - (state.moves % level.thawEvery);
+  return state.thawRow >= 0
+    ? `Thaw front · row ${state.thawRow + 1} taken, next in ${next}`
+    : `Thaw front · first row in ${next}`;
+}
+function refreshChips() {
+  const rules = level.rules || {};
+  $('rule-chips').innerHTML = RULE_CHIPS.map(([key, name, roman]) =>
+    rules[key]
+      ? `<span class="chip live">${ruleChipState(key)}</span>`
+      : `<span class="chip sealed">? ${name} · ${roman}</span>`).join('');
+}
 function refreshHud(readoutText) {
+  refreshChips();
   $('lake-name').textContent = level.name;
   $('lake-sub').textContent = `${level.place} · Lake ${ROMAN[level.n - 1]}`;
   $('moves-count').textContent = state.moves;
   $('moves-sub').textContent = `par ${level.par} · thaw ${level.budget}`;
   $('hint').textContent = level.hint;
-  pips($('quota-pips'), level.quota, state.delivered, state.deliveredDeep);
-  pips($('sled-pips'), level.sledCap, state.sled.length,
-    state.sled.filter((c) => c.stage === 2).length,
-    state.sled.map((c) => !c.good));
+  pips($('quota-pips'), level.quota,
+    (state.deliveredStages || []).filter((s) => s === 1 || s === 2));
+  pips($('sled-pips'), level.sledCap, state.sled.map((c) => c.stage));
   const target = screen === 'play' ? currentTarget() : null;
   if (target) {
     const stageName = STAGES[target.stage];
@@ -681,13 +782,18 @@ function refreshHud(readoutText) {
       : 'white-rotten — would spoil';
     $('cut-readout').textContent = `Saw target: ${stageName} block (${verdict})`;
     const p = cellToWorld(level.blocks[target.block].x, level.blocks[target.block].y);
-    targetRing.position.set(p.x, 0.07, p.z);
+    targetRing.position.set(p.x, 0.1, p.z);
     targetRing.visible = true;
+    if (targetChevron) {
+      targetChevron.position.set(p.x, 1.65, p.z);
+      targetChevron.visible = true;
+    }
   } else {
     $('cut-readout').textContent = adjacent(state.pos, level.dock) && state.sled.length
       ? 'Beside the dock — Enter unloads the sled.'
       : 'Stand beside a marked block to saw.';
     if (targetRing) targetRing.visible = false;
+    if (targetChevron) targetChevron.visible = false;
   }
   if (readoutText) $('readout').textContent = readoutText;
 }
@@ -787,8 +893,20 @@ function doAction(action) {
     line = ev.spoiled
       ? `Hauled home: ${ev.points} good, ${ev.spoiled} spoiled.`
       : `Hauled home: ${ev.points} good block${ev.points === 1 ? '' : 's'} for the ice-house.`;
+    { const dp = cellToWorld(level.dock.x, level.dock.y);
+      burst(new THREE.Vector3(dp.x, 0.8, dp.z + 1.4), 0xbfe6f7, 14, 1.6); }
     if (state.status === 'playing') banner(`${state.delivered} of ${level.quota} at the dock`);
   }
+  const thawEv = result.events.find((e) => e.type === 'thaw');
+  if (thawEv) {
+    sfx.splash();
+    banner(thawEv.melted
+      ? 'The thaw takes a row — ice melts back to thin!'
+      : 'The thaw takes another row from the north.');
+    line = `Thaw front: row ${thawEv.row + 1} from the north shore softens` +
+      (thawEv.melted ? `, ${thawEv.melted} block${thawEv.melted === 1 ? '' : 's'} back to thin.` : '.');
+  }
+  thawMeshes.forEach((m, y) => { m.visible = y <= state.thawRow; });
   cutterTarget.copy(cellToWorld(state.pos.x, state.pos.y));
   level.blocks.forEach((_, bi) => syncBlock(bi));
   syncWater();
@@ -837,7 +955,9 @@ function stepTowardCell(cx, cy) {
   const blocked = (x, y) => x < 0 || y < 0 || x >= level.w || y >= level.h ||
     state.blocks.some((i) => level.blocks[i].x === x && level.blocks[i].y === y) ||
     (level.dock.x === x && level.dock.y === y) ||
-    state.water.includes(`${x},${y}`);
+    state.water.includes(`${x},${y}`) ||
+    ((level.rules || {}).sledWeight && state.sled.length >= level.sledCap - 1 &&
+      level.thinCells.some(([tx, ty]) => tx === x && ty === y));
   const goals = new Set();
   if (!blocked(cx, cy)) goals.add(`${cx},${cy}`);
   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
@@ -1016,6 +1136,10 @@ function frame(now) {
     sledGroup.position.lerp(new THREE.Vector3(target.x, 0.02, target.z), Math.min(1, dt * 5));
     sledGroup.rotation.y = facing;
   }
+  if (targetChevron && targetChevron.visible) {
+    targetChevron.position.y = 1.65 + Math.sin(elapsed * 4) * 0.09;
+    targetChevron.rotation.y = Math.PI / 4 + Math.sin(elapsed * 2) * 0.25;
+  }
   if (targetRing && targetRing.visible) {
     const pulse = 1 + Math.sin(elapsed * 5) * 0.07;
     targetRing.scale.set(pulse, pulse, 1);
@@ -1084,6 +1208,10 @@ window.__ice = {
       readout: $('readout').textContent,
       cutReadout: $('cut-readout').textContent,
       sealedChips: document.querySelectorAll('#rule-chips .chip.sealed').length,
+      liveChips: document.querySelectorAll('#rule-chips .chip.live').length,
+      chipText: $('rule-chips').textContent,
+      rules: { ...(level.rules || {}) },
+      sawCuts: state.sawCuts, sawHalf: state.sawHalf, thawRow: state.thawRow,
       settings: { ...settings },
     };
   },

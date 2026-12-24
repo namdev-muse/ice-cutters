@@ -34,7 +34,7 @@ frost-stamp below S).
 Meet the quota before the thaw (the move budget). Rank S/A/B is
 graded against solver par.
 
-## Lakes (v0.3.0)
+## Lakes (v0.5.0)
 
 | Lake | Name | Quota | Par | Thaw |
 | --- | --- | --- | --- | --- |
@@ -44,12 +44,12 @@ graded against solver par.
 | IV | The Broad Reach | 7 | 34 | 42 |
 | V | The Narrow Water | 7 | 38 | 45 |
 | VI | The Morning Haul | 8 | 36 | 43 |
-| VII | The Singing Ice | 8 | 41 | 48 |
-| VIII | The Dull Edge | 10 | 57 | 64 |
-| IX | The Thaw Line | 8 | 51 | 58 |
-| X | The Three Rules | 10 | 59 | 66 |
-| XI | The Long Morning | 10 | 57 | 64 |
-| XII | The Last Haul | 11 | 60 | 67 |
+| VII | The Singing Ice | 8 | 42 | 49 |
+| VIII | The Dull Edge | 10 | 58 | 65 |
+| IX | The Thaw Line | 8 | 52 | 59 |
+| X | The Three Rules | 10 | 61 | 68 |
+| XI | The Long Morning | 10 | 59 | 66 |
+| XII | The Last Haul | 11 | 62 | 69 |
 
 All twelve lakes are on the board. IV–VI widen the lake and
 force two return hauls; VII–XII run three hauls plus a final
@@ -60,16 +60,18 @@ the first ten-block spike, XII is the eleven-block climax.
 
 ![Lake XII, two hauls docked](docs/screenshots/lake12-1280x720.png)
 
-The sealed rules are still waiting on the board, foreshadowed
-by the lakes that will bind them: **sled weight** (VII — a
-heavy sled cannot cross thin ice; the thin crossings already
-sing under a loaded sled), **saw wear** (VIII — a dull saw
-needs two actions; whetstone stops restore it) and the
-**thaw front** (IX — the thaw line advances a row at a time,
-melting clear ice back to thin). X–XII bind all three. Their
-par lines already respect those rules: binding each one is
-proven strictly harder, never easier, by the solver ablation
-in `tests/bot.js`.
+Three depth rules bind one at a time, then together:
+**sled weight** (VII — a sled with two or more aboard is too
+heavy for thin ice; cross light, walk around, or unload
+first), **saw wear** (VIII — the edge dulls after three cuts
+and a dull saw needs two actions per block; whetstone stops
+hone it) and the **thaw front** (IX — every few moves the
+thaw takes another row from the north shore, melting clear
+and deep blocks back to thin). X–XII bind all three, and the
+tally-board chips track each live rule — sled weight, saw
+edge, thaw row — while unbound rules stay sealed. Unbinding
+VII–XII is proven strictly easier by the solver ablation in
+`tests/bot.js`: the rules genuinely bite.
 
 ## Tech
 
@@ -77,8 +79,8 @@ Static files, no build step. Three.js 0.160.0 pinned via jsdelivr
 importmap. The sim (`physics.js`) is pure and deterministic — no
 DOM, no randomness — and every lake's par is certified by the
 exact BFS solver in `tests/bot.js`, which also proves seeded
-random and one-strategy bots fail and that binding each sealed
-depth rule never makes a lake easier.
+random, one-strategy and identity-blind greedy bots fail and
+that the bound depth rules strictly bite on VII–XII.
 
 ```sh
 npm run serve        # local static server

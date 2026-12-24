@@ -1,8 +1,8 @@
-// The Ice Cutters v0.3.0 — pure deterministic sim.
+// The Ice Cutters v0.5.0 — pure deterministic sim.
 // No DOM, no randomness: cutter movement, ice thickening,
 // sawing, sled/dock verdicts, crack propagation and ranks live
 // here; the browser only animates them.
-export const VERSION = '0.3.0';
+export const VERSION = '0.5.0';
 
 // The cutter walks a discrete frozen-lake grid. Every action —
 // step, cut, unload, wait — costs one move, and every marked
@@ -22,10 +22,10 @@ export const VERSION = '0.3.0';
 // and thin blocks alike — into open water, which no one can
 // cross. Where you cut changes where you can walk.
 //
-// Depth systems, seeded at M1 and SEALED until M4 (taught
-// VII/VIII/IX alone, combined X-XII; each level will carry its
-// rules field then). Rules defined + ablation-tested here, data
-// present and displayed, not binding in the shipped lakes I-XII:
+// Depth systems, seeded at M1, unsealed at M4: sled weight
+// binds from VII, saw wear from VIII, the thaw front from IX,
+// all three combined on X-XII (each level carries its rules
+// field; I-VI keep them sealed). Ablation-tested in tests/bot.js:
 //   sledWeight — a heavy sled (cap-1 or more aboard) cannot
 //                cross thin floor ice.
 //   sawWear    — the saw dulls after three cuts; a dull saw
@@ -163,8 +163,9 @@ export const LEVELS = [
     whetstones: [[0, 0], [0, 5]],
     thawEvery: 10,
     quota: 8, sledCap: 3, maxSpoiled: 0,
-    par: 41, budget: 48,
-    hint: 'The thin crossings sing under a loaded sled — they hold, for now. Cross light where you can, and keep the pair by the ice-house for the last load.',
+    rules: { sledWeight: true },
+    par: 42, budget: 49,
+    hint: 'Sled weight binds here: with two or more aboard, the sled is too heavy for thin ice. Cross light, walk around, or unload first — and keep the pair by the ice-house for the last load.',
     sky: [0x6592c0, 0xfbdcae], fog: 0xdcc39e, sun: 0xffe4b2,
     sunAt: [5, 6.2],
   },
@@ -180,8 +181,9 @@ export const LEVELS = [
     whetstones: [[1, 5], [1, 1], [7, 5]],
     thawEvery: 9,
     quota: 10, sledCap: 3, maxSpoiled: 0,
-    par: 57, budget: 64,
-    hint: 'South, north, then the east shore. The pale whetstone stops keep the edge keen — plan each haul past one, before the saw learns to dull.',
+    rules: { sawWear: true },
+    par: 58, budget: 65,
+    hint: 'Saw wear binds here: the edge dulls after three cuts, and a dull saw needs two actions per block. Step on a whetstone stop to hone it — plan each haul past one.',
     sky: [0x5f8cbc, 0xfde2b4], fog: 0xd8bf9c, sun: 0xffe8ba,
     sunAt: [4.5, 6.6],
   },
@@ -197,8 +199,9 @@ export const LEVELS = [
     whetstones: [[0, 2], [0, 0]],
     thawEvery: 11,
     quota: 8, sledCap: 3, maxSpoiled: 0,
-    par: 51, budget: 58,
-    hint: 'The thaw creeps down from the north shore a row at a time. It only watches, for now — cut the south first, then be gone north before it learns your name.',
+    rules: { thawFront: true },
+    par: 52, budget: 59,
+    hint: 'The thaw front binds here: every eleven moves it takes another row from the north shore, melting clear and deep blocks back to thin. Cut the south first, then beat it north.',
     sky: [0x5988b8, 0xffe6ba], fog: 0xd4bb98, sun: 0xffecc0,
     sunAt: [4, 7],
   },
@@ -214,8 +217,9 @@ export const LEVELS = [
     whetstones: [[1, 3], [0, 5], [7, 4]],
     thawEvery: 11,
     quota: 10, sledCap: 3, maxSpoiled: 0,
-    par: 59, budget: 66,
-    hint: 'Weight, edge and thaw all wait on this lake. Haul north, south, then the east shore — and leave the last block by the ice-house.',
+    rules: { sledWeight: true, sawWear: true, thawFront: true },
+    par: 61, budget: 68,
+    hint: 'All three rules bind: heavy sleds shun thin ice, the saw dulls after three cuts, the thaw takes a row every eleven moves. Haul north, south, then the east shore.',
     sky: [0x5484b4, 0xffeac2], fog: 0xd0b794, sun: 0xfff0c6,
     sunAt: [3.5, 7.4],
   },
@@ -231,8 +235,9 @@ export const LEVELS = [
     whetstones: [[1, 4], [0, 0], [7, 5]],
     thawEvery: 10,
     quota: 10, sledCap: 3, maxSpoiled: 0,
-    par: 57, budget: 64,
-    hint: 'South, north, then the east shore south-to-north. The light stands still and the ice does not — every window here is the narrow one.',
+    rules: { sledWeight: true, sawWear: true, thawFront: true },
+    par: 59, budget: 66,
+    hint: 'All three rules bind, thaw every ten moves. South, north, then the east shore south-to-north — hone the saw on the way and never haul heavy over thin ice.',
     sky: [0x4f80b0, 0xffeecc], fog: 0xccb390, sun: 0xfff3cc,
     sunAt: [3, 7.8],
   },
@@ -248,8 +253,9 @@ export const LEVELS = [
     whetstones: [[1, 3], [0, 0], [7, 4]],
     thawEvery: 9,
     quota: 11, sledCap: 3, maxSpoiled: 0,
-    par: 60, budget: 67,
-    hint: 'Eleven blocks, no spoiled ice, every rule watching. North, south, the east shore south-to-north, then the pair by the ice-house.',
+    rules: { sledWeight: true, sawWear: true, thawFront: true },
+    par: 62, budget: 69,
+    hint: 'Eleven blocks, no spoiled ice, every rule binding, thaw every nine moves. North, south, the east shore south-to-north, then the pair by the ice-house.',
     sky: [0x4a7cac, 0xfff2ce], fog: 0xc8af8c, sun: 0xfff6d2,
     sunAt: [2.5, 8.2],
   },
@@ -274,7 +280,8 @@ export function createState(levelN) {
     delivered: 0, // clear-or-better blocks delivered (quota count)
     deliveredDeep: 0, // of those, deep-blue premium blocks
     deliveredSpoiled: 0,
-    sawCuts: 0, // cuts since the whetstone (sawWear, sealed)
+    deliveredStages: [], // stage of every delivered block, in delivery order
+    sawCuts: 0, // cuts since the whetstone (sawWear)
     sawHalf: -1, // block index half-sawn by a dull saw
     thawRow: -1, // last row the thaw front has taken
     moves: 0,
@@ -295,6 +302,7 @@ function cloneState(state) {
     delivered: state.delivered,
     deliveredDeep: state.deliveredDeep,
     deliveredSpoiled: state.deliveredSpoiled,
+    deliveredStages: [...(state.deliveredStages || [])],
     sawCuts: state.sawCuts,
     sawHalf: state.sawHalf,
     thawRow: state.thawRow,
@@ -396,7 +404,7 @@ function settle(state, rules, events) {
 // Denials are named and free: the returned state is the input
 // state, untouched, and no move is spent (nothing thickens).
 // Successful actions return a fresh state. rulesOverride exists
-// for ablation tests; M1 lakes ship with every depth rule sealed.
+// for ablation tests; shipped lakes use their own rules field.
 export function applyAction(input, action, rulesOverride) {
   const level = levelByN(input.level);
   const rules = rulesOverride !== undefined ? rulesOverride : (level.rules || {});
@@ -459,7 +467,7 @@ export function applyAction(input, action, rulesOverride) {
       if (state.sled.length >= level.sledCap) {
         return deny(input, 'The sled is full. Haul it back to the dock (Enter beside it).');
       }
-      // Saw wear (sealed until VIII): a dull saw spends its
+      // Saw wear (binds from VIII): a dull saw spends its
       // first action biting halfway through.
       if (rules.sawWear && state.sawCuts >= 3 && state.sawHalf !== bi) {
         state.sawHalf = bi;
@@ -509,6 +517,7 @@ export function applyAction(input, action, rulesOverride) {
       const points = state.sled.filter((c) => c.good).length;
       const deep = state.sled.filter((c) => c.stage === 2).length;
       const spoiled = state.sled.filter((c) => !c.good).length;
+      state.deliveredStages.push(...state.sled.map((c) => c.stage));
       state.sled = [];
       state.delivered += points;
       state.deliveredDeep += deep;
