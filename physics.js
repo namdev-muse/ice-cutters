@@ -1,8 +1,8 @@
-// The Ice Cutters v0.2.0 — pure deterministic sim.
+// The Ice Cutters v0.3.0 — pure deterministic sim.
 // No DOM, no randomness: cutter movement, ice thickening,
 // sawing, sled/dock verdicts, crack propagation and ranks live
 // here; the browser only animates them.
-export const VERSION = '0.2.0';
+export const VERSION = '0.3.0';
 
 // The cutter walks a discrete frozen-lake grid. Every action —
 // step, cut, unload, wait — costs one move, and every marked
@@ -25,7 +25,7 @@ export const VERSION = '0.2.0';
 // Depth systems, seeded at M1 and SEALED until M4 (taught
 // VII/VIII/IX alone, combined X-XII; each level will carry its
 // rules field then). Rules defined + ablation-tested here, data
-// present and displayed, not binding in the shipped lakes I-VI:
+// present and displayed, not binding in the shipped lakes I-XII:
 //   sledWeight — a heavy sled (cap-1 or more aboard) cannot
 //                cross thin floor ice.
 //   sawWear    — the saw dulls after three cuts; a dull saw
@@ -150,6 +150,108 @@ export const LEVELS = [
     hint: 'Eight blocks under a higher sun. The thin spine down the middle cracks with every neighbouring cut — cross it early, or walk around the water you make.',
     sky: [0x6a98c4, 0xf9d8a8], fog: 0xd8c09c, sun: 0xffe0ae,
     sunAt: [5.5, 6],
+  },
+  {
+    n: 7, name: 'The Singing Ice', place: 'Where the Sled Sings',
+    w: 9, h: 6, dock: { x: 0, y: 2 }, start: { x: 1, y: 2 },
+    blocks: [
+      B(2, 0, 2), B(4, 0, 6), B(6, 1, 10), B(2, 5, 19),
+      B(4, 5, 23), B(6, 4, 27), B(1, 3, 35), B(3, 2, 38),
+      B(8, 0, 14), B(8, 5, 31),
+    ],
+    thinCells: [[3, 4], [5, 2], [2, 2]],
+    whetstones: [[0, 0], [0, 5]],
+    thawEvery: 10,
+    quota: 8, sledCap: 3, maxSpoiled: 0,
+    par: 41, budget: 48,
+    hint: 'The thin crossings sing under a loaded sled — they hold, for now. Cross light where you can, and keep the pair by the ice-house for the last load.',
+    sky: [0x6592c0, 0xfbdcae], fog: 0xdcc39e, sun: 0xffe4b2,
+    sunAt: [5, 6.2],
+  },
+  {
+    n: 8, name: 'The Dull Edge', place: 'Past the Whetstone Stops',
+    w: 10, h: 6, dock: { x: 0, y: 3 }, start: { x: 1, y: 3 },
+    blocks: [
+      B(2, 5, 2), B(4, 5, 5), B(6, 4, 8), B(2, 0, 16),
+      B(4, 0, 19), B(6, 1, 22), B(8, 4, 37), B(9, 2, 40),
+      B(8, 0, 43), B(1, 4, 53), B(3, 3, 57), B(9, 5, 12),
+    ],
+    thinCells: [[5, 3], [4, 2], [7, 3]],
+    whetstones: [[1, 5], [1, 1], [7, 5]],
+    thawEvery: 9,
+    quota: 10, sledCap: 3, maxSpoiled: 0,
+    par: 57, budget: 64,
+    hint: 'South, north, then the east shore. The pale whetstone stops keep the edge keen — plan each haul past one, before the saw learns to dull.',
+    sky: [0x5f8cbc, 0xfde2b4], fog: 0xd8bf9c, sun: 0xffe8ba,
+    sunAt: [4.5, 6.6],
+  },
+  {
+    n: 9, name: 'The Thaw Line', place: 'Where the North Shore Softens',
+    w: 9, h: 6, dock: { x: 0, y: 5 }, start: { x: 1, y: 5 },
+    blocks: [
+      B(2, 4, 2), B(4, 5, 6), B(6, 4, 10), B(2, 0, 22),
+      B(4, 0, 26), B(6, 1, 30), B(1, 3, 39), B(3, 2, 42),
+      B(8, 0, 18), B(8, 5, 35),
+    ],
+    thinCells: [[4, 2], [5, 3], [7, 2]],
+    whetstones: [[0, 2], [0, 0]],
+    thawEvery: 11,
+    quota: 8, sledCap: 3, maxSpoiled: 0,
+    par: 51, budget: 58,
+    hint: 'The thaw creeps down from the north shore a row at a time. It only watches, for now — cut the south first, then be gone north before it learns your name.',
+    sky: [0x5988b8, 0xffe6ba], fog: 0xd4bb98, sun: 0xffecc0,
+    sunAt: [4, 7],
+  },
+  {
+    n: 10, name: 'The Three Rules', place: 'Under a Full Morning',
+    w: 10, h: 6, dock: { x: 0, y: 2 }, start: { x: 1, y: 2 },
+    blocks: [
+      B(2, 0, 2), B(4, 0, 5), B(6, 1, 8), B(2, 5, 16),
+      B(4, 5, 19), B(6, 4, 22), B(8, 1, 38), B(9, 3, 41),
+      B(8, 5, 44), B(1, 4, 52), B(3, 2, 55), B(9, 0, 13),
+    ],
+    thinCells: [[4, 2], [4, 3], [7, 3]],
+    whetstones: [[1, 3], [0, 5], [7, 4]],
+    thawEvery: 11,
+    quota: 10, sledCap: 3, maxSpoiled: 0,
+    par: 59, budget: 66,
+    hint: 'Weight, edge and thaw all wait on this lake. Haul north, south, then the east shore — and leave the last block by the ice-house.',
+    sky: [0x5484b4, 0xffeac2], fog: 0xd0b794, sun: 0xfff0c6,
+    sunAt: [3.5, 7.4],
+  },
+  {
+    n: 11, name: 'The Long Morning', place: 'Where the Light Stands Still',
+    w: 10, h: 6, dock: { x: 0, y: 3 }, start: { x: 1, y: 3 },
+    blocks: [
+      B(2, 5, 2), B(4, 5, 5), B(6, 4, 8), B(2, 0, 16),
+      B(4, 0, 19), B(6, 1, 22), B(8, 4, 38), B(9, 2, 41),
+      B(8, 0, 44), B(1, 2, 52), B(3, 3, 55), B(9, 5, 13),
+    ],
+    thinCells: [[5, 2], [4, 3], [7, 3]],
+    whetstones: [[1, 4], [0, 0], [7, 5]],
+    thawEvery: 10,
+    quota: 10, sledCap: 3, maxSpoiled: 0,
+    par: 57, budget: 64,
+    hint: 'South, north, then the east shore south-to-north. The light stands still and the ice does not — every window here is the narrow one.',
+    sky: [0x4f80b0, 0xffeecc], fog: 0xccb390, sun: 0xfff3cc,
+    sunAt: [3, 7.8],
+  },
+  {
+    n: 12, name: 'The Last Haul', place: 'Before the Full Thaw',
+    w: 10, h: 6, dock: { x: 0, y: 2 }, start: { x: 1, y: 2 },
+    blocks: [
+      B(2, 0, 2), B(4, 0, 5), B(6, 1, 8), B(2, 5, 16),
+      B(4, 5, 19), B(6, 4, 22), B(8, 5, 38), B(9, 3, 41),
+      B(8, 1, 44), B(1, 4, 52), B(3, 3, 55), B(9, 0, 13),
+    ],
+    thinCells: [[3, 1], [3, 4], [5, 2]],
+    whetstones: [[1, 3], [0, 0], [7, 4]],
+    thawEvery: 9,
+    quota: 11, sledCap: 3, maxSpoiled: 0,
+    par: 60, budget: 67,
+    hint: 'Eleven blocks, no spoiled ice, every rule watching. North, south, the east shore south-to-north, then the pair by the ice-house.',
+    sky: [0x4a7cac, 0xfff2ce], fog: 0xc8af8c, sun: 0xfff6d2,
+    sunAt: [2.5, 8.2],
   },
 ];
 

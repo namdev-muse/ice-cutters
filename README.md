@@ -34,7 +34,7 @@ frost-stamp below S).
 Meet the quota before the thaw (the move budget). Rank S/A/B is
 graded against solver par.
 
-## Lakes (v0.2.0)
+## Lakes (v0.3.0)
 
 | Lake | Name | Quota | Par | Thaw |
 | --- | --- | --- | --- | --- |
@@ -44,22 +44,32 @@ graded against solver par.
 | IV | The Broad Reach | 7 | 34 | 42 |
 | V | The Narrow Water | 7 | 38 | 45 |
 | VI | The Morning Haul | 8 | 36 | 43 |
+| VII | The Singing Ice | 8 | 41 | 48 |
+| VIII | The Dull Edge | 10 | 57 | 64 |
+| IX | The Thaw Line | 8 | 51 | 58 |
+| X | The Three Rules | 10 | 59 | 66 |
+| XI | The Long Morning | 10 | 57 | 64 |
+| XII | The Last Haul | 11 | 60 | 67 |
 
-Lakes IV–VI widen the lake (8×6, 8×6, 9×6) and force two
-return hauls — quotas of seven and eight against a three-block
-sled. The spoiled allowance tightens to none from Lake V, the
-thin cells form channels and a spine that crack shut behind
-your saw, and the light relights toward full morning as the
-delivered pile grows beside the dock.
+All twelve lakes are on the board. IV–VI widen the lake and
+force two return hauls; VII–XII run three hauls plus a final
+load by the ice-house, accept no spoiled ice, and relight
+toward full morning as the delivered pile grows beside the
+dock. Sawtooth pacing: VII and IX are the rest beats, VIII is
+the first ten-block spike, XII is the eleven-block climax.
 
-![Lake VI, two hauls docked](docs/screenshots/lake6-1280x720.png)
+![Lake XII, two hauls docked](docs/screenshots/lake12-1280x720.png)
 
-More lakes are on the way (twelve planned). Sealed rules wait on
-the board, binding one at a time in the deeper lakes:
-**sled weight** (VII — a heavy sled cannot cross thin ice), **saw wear** (VIII — a dull saw needs two actions; whetstone stops restore it)
-and the
-**thaw front** (IX — the thaw line advances a row at a
-time, melting clear ice back to thin). X–XII bind all three.
+The sealed rules are still waiting on the board, foreshadowed
+by the lakes that will bind them: **sled weight** (VII — a
+heavy sled cannot cross thin ice; the thin crossings already
+sing under a loaded sled), **saw wear** (VIII — a dull saw
+needs two actions; whetstone stops restore it) and the
+**thaw front** (IX — the thaw line advances a row at a time,
+melting clear ice back to thin). X–XII bind all three. Their
+par lines already respect those rules: binding each one is
+proven strictly harder, never easier, by the solver ablation
+in `tests/bot.js`.
 
 ## Tech
 

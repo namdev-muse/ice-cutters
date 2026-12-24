@@ -1,4 +1,4 @@
-// The Ice Cutters v0.2.0 — browser presentation.
+// The Ice Cutters v0.3.0 — browser presentation.
 // Deterministic sim in physics.js; this file renders the dawn
 // lake (Three.js 0.160.0), animates the cutter and sled, and
 // turns discrete taps/keys into sim actions. No oracle: ice
@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import {
   VERSION, LEVELS, STAGES, levelByN, createState, applyAction,
   cutTarget, blockStage, adjacent,
-} from './physics.js?v=0.2.0';
+} from './physics.js?v=0.3.0';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);

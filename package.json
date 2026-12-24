@@ -1,6 +1,6 @@
 {
   "name": "ice-cutters",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "The Ice Cutters — a 3D frozen-lake ice-harvest puzzle. Walk the dawn ice, saw each block in its clear window, load the sled and haul the quota to the ice-house before the thaw.",
   "type": "module",
   "private": true,
