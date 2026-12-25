@@ -1,8 +1,8 @@
-// The Ice Cutters v0.5.0 — pure deterministic sim.
+// The Ice Cutters v1.0.0 — pure deterministic sim.
 // No DOM, no randomness: cutter movement, ice thickening,
 // sawing, sled/dock verdicts, crack propagation and ranks live
 // here; the browser only animates them.
-export const VERSION = '0.5.0';
+export const VERSION = '1.0.0';
 
 // The cutter walks a discrete frozen-lake grid. Every action —
 // step, cut, unload, wait — costs one move, and every marked

@@ -34,7 +34,7 @@ frost-stamp below S).
 Meet the quota before the thaw (the move budget). Rank S/A/B is
 graded against solver par.
 
-## Lakes (v0.5.0)
+## Lakes (v1.0.0)
 
 | Lake | Name | Quota | Par | Thaw |
 | --- | --- | --- | --- | --- |
