@@ -1,4 +1,4 @@
-// The Ice Cutters v0.5.0 — headless render check: ice-house
+// The Ice Cutters v1.0.0 — headless render check: ice-house
 // sign-board menu over the live lake, keyboard playthrough of
 // lake I at par, named denials, lake III mid-play with cracked
 // water, settings wiring, size sweep (1280x720 / 2560x1080 /
@@ -23,7 +23,7 @@ const state = () => page.evaluate(() => window.__ice.state());
 try {
   await game.goto('?unlock=1');
   let s = await state();
-  check('hook reports version 0.5.0', s.version === '0.5.0', s.version);
+  check('hook reports version 1.0.0', s.version === '1.0.0', s.version);
   check('menu first', s.screen === 'menu', s.screen);
   check('menu title visible', await page.locator('.title').isVisible());
   check('twelve lake cards', await page.locator('.lake-card').count() === 12);

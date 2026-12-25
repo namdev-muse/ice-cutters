@@ -1,4 +1,4 @@
-// The Ice Cutters v0.5.0 — capture the evidence set.
+// The Ice Cutters v1.0.0 — capture the evidence set.
 // The render check already refreshes the same captures; this entry
 // exists so a milestone can re-shoot without the assertions.
 import { execFileSync } from 'node:child_process';

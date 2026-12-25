@@ -1,4 +1,4 @@
-// The Ice Cutters v0.5.0 — bot harness: exact BFS solver
+// The Ice Cutters v1.0.0 — bot harness: exact BFS solver
 // certifies par per lake; seeded random bot clears ~0%;
 // one-strategy bots (always-cut-nearest, never-unload-early,
 // identity-blind greedy, no-input) fail; depth-rule ablation:

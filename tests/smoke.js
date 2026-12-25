@@ -1,4 +1,4 @@
-// The Ice Cutters v0.5.0 — sim smoke tests: thickening windows,
+// The Ice Cutters v1.0.0 — sim smoke tests: thickening windows,
 // named free denials, crack propagation, spoiled/rank verdicts,
 // depth rules (sealed I-VI, binding VII-XII) and their
 // rulesOverride ablation behaviour.
@@ -22,7 +22,7 @@ const play = (s, actions, rules) => {
 };
 const mv = (dx, dy) => ({ type: 'move', dx, dy });
 
-check('version 0.5.0', VERSION === '0.5.0', VERSION);
+check('version 1.0.0', VERSION === '1.0.0', VERSION);
 check('deliveredStages tracked in order', Array.isArray(createState(1).deliveredStages));
 check('twelve lakes at M4', LEVELS.length === 12);
 check('M3 quotas sawtooth (8/10/8/10/10/11, none a sled multiple)',
