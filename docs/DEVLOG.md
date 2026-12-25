@@ -1,5 +1,16 @@
 # The Ice Cutters — devlog
 
+## v1.0.0 — first light, full haul (M6 release)
+
+The release cut. All twelve lakes stand as playtested in
+v0.5.0 — no gameplay, feel or UI changes from that build,
+only the version bump, refreshed README and screenshots.
+The dawn lake ships whole: cut in the clear window, mind
+the cracks your saw opens, keep the sled light over thin
+ice, hone the edge, and beat the thaw front home. Visual
+scorecard at the PEAK bar (average 2.5, no category below
+2); final live playthrough verified before tagging.
+
 ## v0.5.0 — dawn max-out (M5)
 
 The PEAK pass: pines grounded on snow mounds inside a tighter
